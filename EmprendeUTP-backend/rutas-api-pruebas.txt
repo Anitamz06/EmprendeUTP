@@ -1,0 +1,398 @@
+====================================================================
+EMPRENDEUTP — GUIA DE RUTAS API REST, JSON Y PRUEBAS DE SEGURIDAD
+Base URL: http://localhost:8080
+Content-Type (cuando lleva JSON): application/json
+Header de autenticacion (rutas protegidas):
+Authorization: Bearer <PEGA_AQUI_EL_TOKEN>
+====================================================================
+
+--------------------------------------------------------------------
+0. CREDENCIAL ADMIN INICIAL (DatosIniciales.java)
+--------------------------------------------------------------------
+Email:    u24207359@utp.edu.pe
+Password: Anita06110520##
+Rol:      admin (en JWT: ROLE_ADMIN)
+
+
+--------------------------------------------------------------------
+1. AUTENTICACION (/api/auth)
+--------------------------------------------------------------------
+
+[1.1] REGISTRO (crea comprador con clave BCrypt y devuelve JWT)
+Metodo: POST
+URL:    http://localhost:8080/api/auth/registro
+Acceso: PUBLICO (sin token)
+JSON Body:
+{
+  "nombre": "Alumno Prueba",
+  "email": "U24990001@utp.edu.pe",
+  "password": "Prueba123!"
+}
+Respuesta esperada:
+- 201 Created -> { "token": "...", "expiraEn": "...", "roles": ["COMPRADOR"], "usuario": { ... } }
+- 409 Conflict -> si el correo ya existe
+
+[1.2] LOGIN (autentica con BCrypt y devuelve JWT)
+Metodo: POST
+URL:    http://localhost:8080/api/auth/login
+Acceso: PUBLICO (sin token)
+JSON Body (Admin):
+{
+  "email": "u24207359@utp.edu.pe",
+  "password": "Anita06110520##"
+}
+JSON Body (Comprador registrado arriba):
+{
+  "email": "u24990001@utp.edu.pe",
+  "password": "Prueba123!"
+}
+Respuesta esperada:
+- 200 OK -> { "token": "...", "expiraEn": "...", "roles": [...], "usuario": { ... } }
+- 401 Unauthorized -> { "mensaje": "Correo o contraseña incorrectos" }
+
+[1.3] USUARIO ACTUAL + TOKEN RENOVADO (/me)
+Metodo: GET
+URL:    http://localhost:8080/api/auth/me
+Acceso: AUTENTICADO (cualquier rol: COMPRADOR, EMPRENDEDOR, ADMIN)
+Header: Authorization: Bearer <token>
+JSON Body: (ninguno)
+Respuesta esperada:
+- 200 OK -> devuelve el usuario actualizado desde BD + nuevo token JWT
+- 401 Unauthorized -> si no envias token o el token es invalido/expirado
+
+
+--------------------------------------------------------------------
+2. CATALOGO Y POPULARES (RUTAS PUBLICAS)
+--------------------------------------------------------------------
+
+[2.1] LISTAR CATALOGO PUBLICO (solo productos visibles)
+Metodo: GET
+URL:    http://localhost:8080/api/productos/catalogo
+Acceso: PUBLICO (sin token)
+
+[2.2] VER UN PRODUCTO POR ID
+Metodo: GET
+URL:    http://localhost:8080/api/productos/1
+Acceso: PUBLICO (sin token)
+
+[2.3] IDS DE PRODUCTOS MAS RESERVADOS
+Metodo: GET
+URL:    http://localhost:8080/api/reservas/populares
+Acceso: PUBLICO (sin token)
+
+
+--------------------------------------------------------------------
+3. FLUJO COMPRADOR (requiere Token con rol COMPRADOR)
+--------------------------------------------------------------------
+
+[3.1] ENVIAR SOLICITUD PARA SER EMPRENDEDOR
+Metodo: POST
+URL:    http://localhost:8080/api/solicitudes
+Acceso: ROLE_COMPRADOR
+Header: Authorization: Bearer <token_comprador>
+JSON Body (cambia "id" por el id real del comprador):
+{
+  "usuario": { "id": 1 },
+  "nombreEmprendimiento": "Dulces UTP",
+  "categoria": "Dulces",
+  "descripcion": "Postres caseros recien hechos todos los dias en el campus.",
+  "puntoEntrega": "Pabellon B",
+  "whatsapp": "987 654 321",
+  "instagram": "@dulces.utp",
+  "tiktok": "@dulces.utp"
+}
+Respuesta esperada: 201 Created
+
+[3.2] CONSULTAR MI ULTIMA SOLICITUD
+Metodo: GET
+URL:    http://localhost:8080/api/solicitudes/usuario/1/ultima
+Acceso: AUTENTICADO (cualquier rol con token valido)
+Header: Authorization: Bearer <token>
+Respuesta esperada: 200 OK (o 204 No Content si nunca envio solicitud)
+
+[3.3] CREAR UNA RESERVA
+Metodo: POST
+URL:    http://localhost:8080/api/reservas
+Acceso: ROLE_COMPRADOR
+Header: Authorization: Bearer <token_comprador>
+JSON Body (el emprendimiento debe estar abierto=true, producto visible=true y con stock):
+{
+  "comprador": { "id": 1 },
+  "producto": { "id": 1 },
+  "cantidad": 2
+}
+Respuesta esperada:
+- 201 Created (descuenta stock automaticamente)
+- 409 Conflict -> { "mensaje": "..." } si falta stock, negocio cerrado o no es comprador
+
+[3.4] LISTAR MIS RESERVAS (COMPRADOR)
+Metodo: GET
+URL:    http://localhost:8080/api/reservas/comprador/1
+Acceso: ROLE_COMPRADOR
+Header: Authorization: Bearer <token_comprador>
+
+
+--------------------------------------------------------------------
+4. FLUJO EMPRENDEDOR (requiere Token con rol EMPRENDEDOR)
+--------------------------------------------------------------------
+
+[4.1] VER MI EMPRENDIMIENTO POR USUARIO ID
+Metodo: GET
+URL:    http://localhost:8080/api/emprendimientos/usuario/1
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+Respuesta esperada: 200 OK (o 204 No Content si no tiene)
+
+[4.2] CREAR EMPRENDIMIENTO MANUALMENTE (normalmente lo crea /aprobar)
+Metodo: POST
+URL:    http://localhost:8080/api/emprendimientos
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+JSON Body:
+{
+  "usuario": { "id": 1 },
+  "nombre": "Dulces UTP",
+  "descripcion": "Postres caseros y snacks dulces para alumnos.",
+  "categoria": "Dulces",
+  "abierto": false,
+  "horarioTexto": "Lunes a viernes 10:00 am - 4:00 pm",
+  "puntoEntrega": "Pabellon B",
+  "whatsapp": "987 654 321",
+  "logoUrl": "",
+  "instagram": "@dulces.utp",
+  "tiktok": "",
+  "ubicacionPabellon": "",
+  "ubicacionDetalle": ""
+}
+Respuesta esperada: 201 Created
+
+[4.3] EDITAR PERFIL / ABRIR O CERRAR EMPRENDIMIENTO
+Metodo: PUT
+URL:    http://localhost:8080/api/emprendimientos/1
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+JSON Body (enviar todos los campos porque actualizar() los copia todos):
+{
+  "nombre": "Dulces UTP",
+  "descripcion": "Postres caseros y snacks dulces para alumnos.",
+  "categoria": "Dulces",
+  "abierto": true,
+  "horarioTexto": "Lunes a viernes 10:00 am - 4:00 pm",
+  "puntoEntrega": "Pabellon B",
+  "whatsapp": "987 654 321",
+  "logoUrl": "",
+  "instagram": "@dulces.utp",
+  "tiktok": "",
+  "ubicacionPabellon": "Pabellon B",
+  "ubicacionDetalle": "Mesa frente a cafeteria"
+}
+
+[4.4] LISTAR PRODUCTOS DE MI EMPRENDIMIENTO
+Metodo: GET
+URL:    http://localhost:8080/api/productos/emprendimiento/1
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+
+[4.5] CREAR PRODUCTO
+Metodo: POST
+URL:    http://localhost:8080/api/productos
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+JSON Body (cambia "id" por el id de tu emprendimiento):
+{
+  "emprendimiento": { "id": 1 },
+  "nombre": "Brownie de Chocolate",
+  "categoria": "Dulces",
+  "precio": 4.50,
+  "stock": 15,
+  "imagenUrl": "",
+  "visibleEnCatalogo": true
+}
+Respuesta esperada: 201 Created
+
+[4.6] ACTUALIZAR PRODUCTO / STOCK (tambien lo usa ADMIN para ocultar)
+Metodo: PUT
+URL:    http://localhost:8080/api/productos/1
+Acceso: ROLE_EMPRENDEDOR o ROLE_ADMIN
+Header: Authorization: Bearer <token_emprendedor_o_admin>
+JSON Body (enviar todos los campos editables):
+{
+  "nombre": "Brownie de Chocolate",
+  "categoria": "Dulces",
+  "precio": 5.00,
+  "stock": 12,
+  "imagenUrl": "",
+  "visibleEnCatalogo": true
+}
+
+[4.7] ELIMINAR PRODUCTO
+Metodo: DELETE
+URL:    http://localhost:8080/api/productos/1
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+Respuesta esperada:
+- 204 No Content (si no tiene reservas)
+- 409 Conflict -> { "mensaje": "..." } (si ya tiene reservas)
+
+[4.8] VER PEDIDOS (RESERVAS DE MI EMPRENDIMIENTO)
+Metodo: GET
+URL:    http://localhost:8080/api/reservas/emprendimiento/1
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+
+[4.9] AVANZAR O CANCELAR ESTADO DE RESERVA
+Metodo: PUT
+URL:    http://localhost:8080/api/reservas/1/estado
+Acceso: ROLE_EMPRENDEDOR
+Header: Authorization: Bearer <token_emprendedor>
+JSON Body (orden valido: "Confirmada" -> "En el punto de recojo" -> "Entregada", o "Cancelada"):
+{
+  "estado": "En el punto de recojo"
+}
+(Luego para entregar):
+{
+  "estado": "Entregada"
+}
+(O para cancelar y devolver stock):
+{
+  "estado": "Cancelada"
+}
+
+
+--------------------------------------------------------------------
+5. FLUJO ADMINISTRADOR (requiere Token con rol ADMIN)
+--------------------------------------------------------------------
+
+[5.1] LISTAR TODOS LOS USUARIOS (no devuelve password)
+Metodo: GET
+URL:    http://localhost:8080/api/usuarios
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+
+[5.2] BUSCAR USUARIO POR ID
+Metodo: GET
+URL:    http://localhost:8080/api/usuarios/1
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+
+[5.3] CREAR USUARIO DESDE ADMIN (cifra clave con BCrypt)
+Metodo: POST
+URL:    http://localhost:8080/api/usuarios
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+JSON Body:
+{
+  "nombre": "Usuario Admin Creado",
+  "email": "u24990002@utp.edu.pe",
+  "password": "Clave123!",
+  "rol": "comprador",
+  "estadoSolicitud": "ninguna"
+}
+Respuesta esperada: 201 Created
+
+[5.4] ACTUALIZAR USUARIO DESDE ADMIN
+Metodo: PUT
+URL:    http://localhost:8080/api/usuarios/1
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+JSON Body:
+{
+  "nombre": "Nombre Actualizado",
+  "email": "u24990002@utp.edu.pe",
+  "rol": "comprador",
+  "estadoSolicitud": "ninguna"
+}
+
+[5.5] ELIMINAR USUARIO
+Metodo: DELETE
+URL:    http://localhost:8080/api/usuarios/1
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+Respuesta esperada: 204 No Content
+
+[5.6] LISTAR TODAS LAS SOLICITUDES
+Metodo: GET
+URL:    http://localhost:8080/api/solicitudes
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+
+[5.7] VER UNA SOLICITUD POR ID
+Metodo: GET
+URL:    http://localhost:8080/api/solicitudes/1
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+
+[5.8] APROBAR SOLICITUD (cambia rol a "emprendedor" y crea emprendimiento)
+Metodo: PUT
+URL:    http://localhost:8080/api/solicitudes/1/aprobar
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+JSON Body: (ninguno)
+
+[5.9] RECHAZAR SOLICITUD
+Metodo: PUT
+URL:    http://localhost:8080/api/solicitudes/1/rechazar
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+JSON Body:
+{
+  "motivo": "Falta completar la descripcion del emprendimiento."
+}
+
+[5.10] LISTAR TODOS LOS PRODUCTOS (incluidos ocultos)
+Metodo: GET
+URL:    http://localhost:8080/api/productos
+Acceso: ROLE_ADMIN
+Header: Authorization: Bearer <token_admin>
+
+[5.11] OCULTAR / MOSTRAR PRODUCTO EN CATALOGO (ADMIN)
+Metodo: PUT
+URL:    http://localhost:8080/api/productos/1
+Acceso: ROLE_ADMIN (o ROLE_EMPRENDEDOR)
+Header: Authorization: Bearer <token_admin>
+JSON Body (cambia visibleEnCatalogo a false o true):
+{
+  "nombre": "Brownie de Chocolate",
+  "categoria": "Dulces",
+  "precio": 5.00,
+  "stock": 12,
+  "imagenUrl": "",
+  "visibleEnCatalogo": false
+}
+
+[5.12] OTRAS RUTAS ADMIN DE GESTION GENERAL
+- GET    http://localhost:8080/api/emprendimientos       (ROLE_ADMIN)
+- GET    http://localhost:8080/api/emprendimientos/1     (ROLE_ADMIN)
+- DELETE http://localhost:8080/api/emprendimientos/1     (ROLE_ADMIN)
+- GET    http://localhost:8080/api/reservas              (ROLE_ADMIN)
+- GET    http://localhost:8080/api/reservas/1            (ROLE_ADMIN)
+- PUT    http://localhost:8080/api/reservas/1            (ROLE_ADMIN) -> { "estado": "Entregada" }
+- DELETE http://localhost:8080/api/reservas/1            (ROLE_ADMIN)
+- PUT    http://localhost:8080/api/solicitudes/1         (ROLE_ADMIN) -> { "estado": "pendiente", "motivo": null }
+- DELETE http://localhost:8080/api/solicitudes/1         (ROLE_ADMIN)
+
+
+--------------------------------------------------------------------
+6. CHECKLIST DE PRUEBAS PARA LA RUBRICA (SPRING SECURITY + JWT)
+--------------------------------------------------------------------
+1) Ruta publica sin token:
+   GET http://localhost:8080/api/productos/catalogo         -> 200 OK
+2) Ruta protegida sin token:
+   GET http://localhost:8080/api/usuarios                   -> 401 Unauthorized
+3) Login con clave incorrecta:
+   POST http://localhost:8080/api/auth/login                -> 401 Unauthorized
+4) Login correcto (Admin / Comprador / Emprendedor):
+   POST http://localhost:8080/api/auth/login                -> 200 OK + token JWT
+5) Token alterado (cambia 1 letra del token):
+   GET http://localhost:8080/api/auth/me (Bearer alterado)  -> 401 Unauthorized
+6) Permisos por rol (403 Forbidden):
+   - Token COMPRADOR -> GET /api/usuarios                   -> 403 Forbidden
+   - Token COMPRADOR -> GET /api/productos/emprendimiento/1 -> 403 Forbidden
+   - Token EMPRENDEDOR -> POST /api/reservas                -> 403 Forbidden
+   - Token EMPRENDEDOR -> GET /api/usuarios                 -> 403 Forbidden
+7) Token correcto + rol correcto:
+   - Token ADMIN -> GET /api/usuarios                       -> 200 OK
+   - Token ADMIN -> GET /api/productos                      -> 200 OK
+8) Cifrado BCrypt en BD:
+   Revisar tabla usuarios en pgAdmin -> columna password empieza por $2a$...
+====================================================================

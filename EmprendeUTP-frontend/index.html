@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmprendeUTP — Tu comunidad en el campus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Fuente del nombre EmprendeUTP (barra superior) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-body-tertiary text-body">
+
+  <nav class="navbar navbar-expand-lg bg-body fixed-top border-bottom shadow-sm">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <span class="navbar-logo" style="width:38px;height:38px;">
+          <img src="logoutp.png" alt="Logo EmprendeUTP" onerror="this.style.display='none';this.parentElement.classList.add('navbar-logo-fallback');">
+          <i class="bi bi-basket2-fill fs-5"></i>
+        </span>
+        <span class="fw-bold fs-4 text-dark marca-emprendeutp">Emprende<span class="text-primary">UTP</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 fw-medium">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="catalogo.html">Antojitos & Bebidas</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#nosotros">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link" id="navMiCuenta" href="login.html">Mi cuenta</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2" id="zonaSesion">
+          <a href="login.html" class="btn btn-light rounded-pill px-4 fw-medium border">Ingresar</a>
+          <a href="registro.html" class="btn btn-primary rounded-pill px-4 fw-medium">Unirme</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section Innovador -->
+  <header class="hero-overlay d-flex align-items-center justify-content-center text-white text-center position-relative px-3 py-6" style="min-height: 85vh; margin-top: 76px;">
+    <div class="container py-5 position-relative z-1">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+          <span class="badge bg-white text-primary rounded-pill px-3 py-2 mb-4 fw-semibold shadow-sm">
+            <i class="bi bi-stars me-1"></i> Emprendimientos 100% Estudiantiles
+          </span>
+          <h1 class="display-3 fw-bold mb-4 tracking-tight text-white">Tu comunidad de antojos dentro del campus</h1>
+          <p class="lead mb-5 text-light opacity-87 mx-auto" style="max-width: 650px;">
+            Descubre empanadas caseras, postres artesanales y bebidas heladas preparadas por tus propios compañeros. Apoya el talento UTP.
+          </p>
+
+          <!-- Barra de Búsqueda Flotante Minimalista -->
+          <div class="card shadow-lg border-0 rounded-4 p-2 bg-body text-start mx-auto" style="max-width: 800px;">
+            <form action="catalogo.html" method="GET" class="row g-2 align-items-center">
+              <div class="col-12 col-md-9">
+                <div class="input-group border-0">
+                  <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="bi bi-search fs-5"></i></span>
+                  <input type="text" name="q" class="form-control border-0 shadow-none bg-transparent py-2" placeholder="¿Qué se te antoja hoy?">
+                </div>
+              </div>
+              <div class="col-12 col-md-3">
+                <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm">
+                  <span>Buscar</span> <i class="bi bi-arrow-right"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sección de Populares -->
+  <section class="container my-5 py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="text-primary fw-semibold small text-uppercase tracking-wider">Tendencias</span>
+        <h2 class="fw-bold mb-1">Antojitos populares hoy</h2>
+        <p class="text-secondary mb-0">Lo más reservado por tus compañeros esta semana en el campus.</p>
+      </div>
+      <a href="catalogo.html" class="btn btn-outline-secondary rounded-pill px-4 fw-medium border-0 bg-white shadow-sm">Ver todo el catálogo <i class="bi bi-chevron-right small"></i></a>
+    </div>
+
+    <div class="row g-4" id="popularesGrid"></div>
+    <div id="popularesVacio" class="card border-0 shadow-sm rounded-4 p-5 text-center text-secondary d-none bg-white">
+      <div class="mb-3 text-primary">
+        <i class="bi bi-basket2 display-4"></i>
+      </div>
+      <h5 class="fw-bold text-dark">Aún no hay productos publicados</h5>
+      <p class="mb-3">¡Sé el primero en compartir tu sazón con la comunidad!</p>
+      <a href="registro.html" class="btn btn-primary rounded-pill px-4">Unirme como emprendedor</a>
+    </div>
+  </section>
+
+  <!-- Sección Nosotros Rediseñada -->
+  <section id="nosotros" class="container my-5 py-5">
+    <div class="row justify-content-center text-center mb-5">
+      <div class="col-12 col-lg-7">
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 fw-semibold">Nuestra Esencia</span>
+        <h2 class="fw-bold mb-3">¿Por qué existe EmprendeUTP?</h2>
+        <p class="text-secondary leading-relaxed">
+          Buscamos transformar los chats grupales dispersos en un espacio ordenado, elegante y accesible. Conectamos la creatividad gastronómica estudiantil directamente con quienes hacen vida en el campus, facilitando reservas seguras y puntos de encuentro claros.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 h-100 bg-white position-relative overflow-hidden">
+          <div class="position-absolute top-0 start-0 w-100 bg-primary" style="height: 4px;"></div>
+          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-4" style="width:64px;height:64px;">
+            <i class="bi bi-bag-heart fs-3"></i>
+          </span>
+          <h3 class="h5 fw-bold mb-2">Apoya el talento local</h3>
+          <p class="text-secondary mb-4">Cada compra impulsa los sueños y proyectos universitarios de un compañero de clase.</p>
+          <a href="catalogo.html" class="btn btn-light rounded-pill px-4 mt-auto align-self-start fw-medium border">Explorar antojos</a>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 h-100 bg-white position-relative overflow-hidden">
+          <div class="position-absolute top-0 start-0 w-100 bg-warning" style="height: 4px;"></div>
+          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning-subtle text-warning mb-4" style="width:64px;height:64px;">
+            <i class="bi bi-rocket-takeoff fs-3"></i>
+          </span>
+          <h3 class="h5 fw-bold mb-2">Lanza tu emprendimiento</h3>
+          <p class="text-secondary mb-4">¿Tienes una receta estrella? Publica tus productos y llega a estudiantes de todas las facultades.</p>
+          <a href="registro.html" class="btn btn-outline-primary rounded-pill px-4 mt-auto align-self-start fw-medium">Empezar a vender</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+
+        <div class="col-12 col-md-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="navbar-logo" style="width:34px;height:34px;">
+          <img src="logoutp.png" alt="Logo EmprendeUTP" onerror="this.style.display='none';this.parentElement.classList.add('navbar-logo-fallback');">
+          <i class="bi bi-basket2-fill"></i>
+        </span>
+            <span class="fw-bold fs-5">Emprende<span class="text-primary">UTP</span></span>
+          </div>
+          <p class="small mb-0 text-footer-muted">Marketplace de alimentos estudiantiles dentro del campus UTP. Un proyecto académico del curso Marcos de Desarrollo Web.</p>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Plataforma</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="index.html">Inicio</a></li>
+            <li class="mb-2"><a href="catalogo.html">Catálogo</a></li>
+            <li class="mb-2"><a href="index.html#nosotros">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Cuenta</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="login.html">Ingresar</a></li>
+            <li class="mb-2"><a href="registro.html">Crear cuenta</a></li>
+          </ul>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Contacto</h6>
+          <p class="small mb-2"><i class="bi bi-envelope me-2"></i>emprendeutp@utp.edu.pe</p>
+          <p class="small mb-3"><i class="bi bi-geo-alt me-2"></i>Campus UTP, Perú</p>
+          <div class="d-flex gap-3 fs-5">
+            <a href="#"><i class="bi bi-instagram"></i></a>
+            <a href="#"><i class="bi bi-tiktok"></i></a>
+            <a href="#"><i class="bi bi-facebook"></i></a>
+          </div>
+        </div>
+
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-footer-muted">
+        <span>&copy; 2026 EmprendeUTP. Proyecto académico — Universidad Tecnológica del Perú.</span>
+        <span>Hecho con <i class="bi bi-heart-fill text-primary"></i> por estudiantes de Ingeniería de Sistemas</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="api.js"></script>
+  <script src="storage.js"></script>
+  <script src="auth-nav.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

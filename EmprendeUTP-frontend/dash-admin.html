@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - EmprendeUTP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Fuente del nombre EmprendeUTP (barra superior) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-body" data-rol-requerido="admin">
+
+  <nav class="navbar navbar-expand-lg bg-body fixed-top border-bottom shadow-sm">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <span class="navbar-logo" style="width:38px;height:38px;">
+          <img src="logoutp.png" alt="Logo EmprendeUTP" onerror="this.style.display='none';this.parentElement.classList.add('navbar-logo-fallback');">
+          <i class="bi bi-basket2-fill fs-5"></i>
+        </span>
+        <span class="fw-bold fs-4 text-dark marca-emprendeutp">Emprende<span class="text-primary">UTP</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 fw-medium">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="catalogo.html">Antojitos & Bebidas</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#nosotros">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link active" id="navMiCuenta" href="dash-admin.html">Panel Admin</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">Administrador</span>
+          <div class="d-flex align-items-center gap-2" id="zonaSesion"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dash-layout" style="margin-top: 100px;">
+
+    <aside class="dash-sidebar">
+      <div class="dash-sidebar-brand text-center">
+        <span class="dash-sidebar-logo dash-sidebar-logo-lg">
+          <i class="bi bi-shield-lock"></i>
+        </span>
+        <h1 class="h6 fw-bold mb-1">Panel Admin</h1>
+        <p class="text-secondary small mb-0">Gestión general de la plataforma</p>
+      </div>
+
+      <nav class="nav flex-column gap-1 dash-sidebar-nav" id="panelTabs" role="tablist">
+        <button class="dash-sidebar-link active" id="tab-resumen-btn" data-bs-toggle="pill" data-bs-target="#tab-resumen" type="button" role="tab">
+          <i class="bi bi-grid-1x2"></i> Dashboard
+        </button>
+        <button class="dash-sidebar-link" id="tab-usuarios-btn" data-bs-toggle="pill" data-bs-target="#tab-usuarios" type="button" role="tab">
+          <i class="bi bi-people"></i> Usuarios
+        </button>
+        <button class="dash-sidebar-link" id="tab-solicitudes-btn" data-bs-toggle="pill" data-bs-target="#tab-solicitudes" type="button" role="tab">
+          <i class="bi bi-file-earmark-text"></i> Solicitudes
+        </button>
+        <button class="dash-sidebar-link" id="tab-productos-btn" data-bs-toggle="pill" data-bs-target="#tab-productos" type="button" role="tab">
+          <i class="bi bi-box-seam"></i> Productos
+        </button>
+      </nav>
+    </aside>
+
+    <main class="dash-main">
+    <div class="tab-content" id="panelTabsContent">
+
+      <div class="tab-pane fade show active" id="tab-resumen" role="tabpanel">
+        <h2 class="h5 fw-bold mb-3">Dashboard</h2>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <span class="text-secondary small">Emprendimientos activos</span>
+              <span class="fs-3 fw-bold" id="metricaEmprendimientos">0</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <span class="text-secondary small">Solicitudes pendientes</span>
+              <span class="fs-3 fw-bold text-primary" id="metricaPendientes">0</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <span class="text-secondary small">Productos publicados</span>
+              <span class="fs-3 fw-bold" id="metricaProductos">0</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <span class="text-secondary small">Usuarios registrados</span>
+              <span class="fs-3 fw-bold" id="metricaUsuarios">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-lg-4">
+          <h2 class="h6 fw-bold mb-3">Actividad reciente</h2>
+          <div id="actividadReciente"></div>
+          <p class="text-secondary small mb-0 d-none" id="actividadVacia">Todavía no hay actividad registrada.</p>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="tab-usuarios" role="tabpanel">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">Usuarios</h2>
+          <div class="input-group" style="max-width:320px;">
+            <span class="input-group-text bg-body"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" id="buscadorUsuarios" placeholder="Buscar por nombre o correo...">
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-lg-4">
+          <div class="table-responsive">
+            <table class="table table-hover tabla-seleccionable align-middle mb-0">
+              <thead>
+                <tr class="text-secondary small">
+                  <th scope="col">Nombre</th>
+                  <th scope="col">Correo</th>
+                  <th scope="col">Rol</th>
+                  <th scope="col">Solicitud de emprendedor</th>
+                </tr>
+              </thead>
+              <tbody id="usuariosTablaBody"></tbody>
+            </table>
+          </div>
+          <p class="text-secondary small text-center py-3 mb-0 d-none" id="usuariosVacio">No hay usuarios que coincidan con la búsqueda.</p>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="tab-solicitudes" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-lg-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Solicitudes de nuevos emprendimientos</h2>
+            <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill" id="badgePendientes">0 pendientes</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover tabla-seleccionable align-middle">
+              <thead>
+                <tr class="text-secondary small">
+                  <th scope="col">Emprendimiento</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Solicitante</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="solicitudesTablaBody"></tbody>
+            </table>
+            <p class="text-secondary small text-center py-3 d-none" id="solicitudesVacio">No hay solicitudes pendientes por ahora.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="tab-productos" role="tabpanel">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">Productos</h2>
+          <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+            <div class="input-group" style="max-width:300px;">
+              <span class="input-group-text bg-body"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control" id="buscadorProductos" placeholder="Buscar producto o emprendimiento...">
+            </div>
+            <div class="nav nav-pills gap-2 flex-nowrap" id="filtroProductosAdmin">
+              <button type="button" class="nav-link active rounded-pill px-3" data-filtro="todos">Todos</button>
+              <button type="button" class="nav-link rounded-pill px-3" data-filtro="visibles">Visibles</button>
+              <button type="button" class="nav-link rounded-pill px-3" data-filtro="ocultos">Ocultos</button>
+            </div>
+          </div>
+        </div>
+        <p class="text-secondary small mb-3">Un producto <strong>Visible</strong> aparece en el catálogo y en el index; <strong>Oculto</strong> lo quita de ahí, pero no borra la información del emprendedor. Presiona el botón de un producto para cambiarlo.</p>
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-lg-4">
+          <div class="table-responsive">
+            <!-- tabla-seleccionable: resalta la fila (style.css) -->
+            <table class="table table-hover tabla-seleccionable align-middle mb-0">
+              <thead>
+                <tr class="text-secondary small">
+                  <th scope="col">Producto</th>
+                  <th scope="col">Emprendimiento</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Precio</th>
+                  <th scope="col">Disponibilidad</th>
+                  <th scope="col" class="text-end">En el catálogo</th>
+                </tr>
+              </thead>
+              <tbody id="productosAdminTablaBody"></tbody>
+            </table>
+          </div>
+          <p class="text-secondary small text-center py-3 mb-0 d-none" id="productosAdminVacio">No hay productos que coincidan con la búsqueda o el filtro.</p>
+        </div>
+      </div>
+
+    </div>
+    </main>
+  </div>
+
+  <!-- Modal: revisar la información de una solicitud antes de aprobarla o rechazarla -->
+  <div class="modal fade" id="modalRevisarSolicitud" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header border-0">
+          <div>
+            <h5 class="modal-title fw-bold mb-1" id="revisarNombre"></h5>
+            <span class="badge rounded-pill" id="revisarCategoria"></span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body pt-0">
+          <p class="text-secondary small mb-1">Descripción</p>
+          <p class="mb-3" id="revisarDescripcion"></p>
+
+          <div class="row g-3 small">
+            <div class="col-12 col-sm-6">
+              <span class="text-secondary d-block">Solicitante</span>
+              <span class="fw-medium d-block" id="revisarSolicitanteNombre"></span>
+              <span class="text-secondary" id="revisarSolicitanteCorreo"></span>
+            </div>
+            <div class="col-12 col-sm-6">
+              <span class="text-secondary d-block">Fecha de envío</span>
+              <span class="fw-medium" id="revisarFecha"></span>
+            </div>
+            <div class="col-12 col-sm-6">
+              <span class="text-secondary d-block">Punto de entrega</span>
+              <span class="fw-medium"><i class="bi bi-geo-alt me-1"></i><span id="revisarPuntoEntrega"></span></span>
+            </div>
+            <div class="col-12 col-sm-6">
+              <span class="text-secondary d-block">WhatsApp</span>
+              <span class="fw-medium"><i class="bi bi-whatsapp me-1"></i><span id="revisarWhatsapp"></span></span>
+            </div>
+            <div class="col-12">
+              <span class="text-secondary d-block mb-1">Redes sociales</span>
+              <div class="d-flex flex-wrap gap-3">
+                <a href="#" target="_blank" rel="noopener" class="d-none" id="revisarInstagram"><i class="bi bi-instagram me-1"></i>Instagram</a>
+                <a href="#" target="_blank" rel="noopener" class="d-none" id="revisarTiktok"><i class="bi bi-tiktok me-1"></i>TikTok</a>
+                <span class="text-secondary" id="revisarRedesVacio">No indicó redes sociales.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-danger rounded-pill px-4" id="btnRevisarRechazar">Rechazar</button>
+          <button type="button" class="btn btn-success rounded-pill px-4" id="btnRevisarAprobar">
+            <i class="bi bi-check-lg me-1"></i>Aprobar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: confirmar antes de ocultar un producto del catálogo -->
+  <div class="modal fade" id="modalConfirmarOcultar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-body text-center p-4">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary-emphasis mb-3" style="width:56px;height:56px;">
+            <i class="bi bi-eye-slash fs-4"></i>
+          </span>
+          <h5 class="fw-bold mb-2">¿Estás seguro de ocultar este producto?</h5>
+          <p class="text-secondary mb-0"><strong id="nombreProductoAOcultar"></strong> dejará de verse en el catálogo y en el index. Podrás volver a mostrarlo cuando quieras.</p>
+        </div>
+        <div class="modal-footer border-0 justify-content-center pt-0 pb-4">
+          <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary rounded-pill px-4" id="btnConfirmarOcultar">Sí, ocultar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: motivo de rechazo -->
+  <div class="modal fade" id="modalRechazo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content rounded-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Rechazar solicitud</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formRechazo">
+          <div class="modal-body">
+            <p class="text-secondary small">Vas a rechazar la solicitud de <span id="nombreSolicitudRechazo" class="fw-medium"></span>. Cuéntale el motivo para que pueda corregirlo.</p>
+            <label for="motivoRechazo" class="form-label fw-medium">Motivo del rechazo</label>
+            <textarea class="form-control" id="motivoRechazo" maxlength="300" rows="3" required placeholder="Ej. Falta más detalle en la descripción del emprendimiento"></textarea>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Confirmar rechazo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+
+        <div class="col-12 col-md-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="navbar-logo" style="width:34px;height:34px;">
+          <img src="logoutp.png" alt="Logo EmprendeUTP" onerror="this.style.display='none';this.parentElement.classList.add('navbar-logo-fallback');">
+          <i class="bi bi-basket2-fill"></i>
+        </span>
+            <span class="fw-bold fs-5">Emprende<span class="text-primary">UTP</span></span>
+          </div>
+          <p class="small mb-0 text-footer-muted">Marketplace de alimentos estudiantiles dentro del campus UTP. Un proyecto académico del curso Marcos de Desarrollo Web.</p>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Plataforma</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="index.html">Inicio</a></li>
+            <li class="mb-2"><a href="catalogo.html">Catálogo</a></li>
+            <li class="mb-2"><a href="index.html#nosotros">Nosotros</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Cuenta</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="login.html">Ingresar</a></li>
+            <li class="mb-2"><a href="registro.html">Crear cuenta</a></li>
+          </ul>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <h6 class="fw-semibold mb-3 small text-uppercase text-footer-muted">Contacto</h6>
+          <p class="small mb-2"><i class="bi bi-envelope me-2"></i>emprendeutp@utp.edu.pe</p>
+          <p class="small mb-3"><i class="bi bi-geo-alt me-2"></i>Campus UTP, Perú</p>
+          <div class="d-flex gap-3 fs-5">
+            <a href="#"><i class="bi bi-instagram"></i></a>
+            <a href="#"><i class="bi bi-tiktok"></i></a>
+            <a href="#"><i class="bi bi-facebook"></i></a>
+          </div>
+        </div>
+
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-footer-muted">
+        <span>&copy; 2026 EmprendeUTP. Proyecto académico — Universidad Tecnológica del Perú.</span>
+        <span>Hecho con <i class="bi bi-heart-fill text-primary"></i> por estudiantes de Ingeniería de Sistemas</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="api.js"></script>
+  <script src="storage.js"></script>
+  <script src="auth-nav.js"></script>
+  <script src="dash-admin.js"></script>
+</body>
+</html>
